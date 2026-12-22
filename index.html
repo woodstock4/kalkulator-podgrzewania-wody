@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator podgrzewania wody</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#16212b; --muted:#5d6b7a;
+    --line:#dde3ea; --acc:#0f6f5c; --acc2:#0d5b8f; --warn:#b1560f;
+    --case-bg:#fafcfe; --case-a:#8a4b0f; --eta-a:#a2530d;
+    --input-bg:#ffffff; --input-border:#cfd8e2; --focus:#bcd9ee; --focus-border:#7fb3d6;
+    --tile-bg:#eef6f3; --tile-border:#cfe6de; --tile-lbl:#3d5e57;
+    --tile-amber-bg:#fdf4e9; --tile-amber-border:#f0dcc0; --tile-amber-lbl:#7c5a2e;
+    --hi-bg:#eef6f3; --formula-bg:#f2f5f8; --shadow:rgba(20,40,60,.05);
+  }
+  [data-theme="dark"]{
+    --bg:#0f1419; --card:#171e26; --ink:#e6edf3; --muted:#8b98a5;
+    --line:#28323e; --acc:#28a98e; --acc2:#4ea8de; --warn:#e88c38;
+    --case-bg:#1c252f; --case-a:#e89b4e; --eta-a:#f0a356;
+    --input-bg:#12181f; --input-border:#323f4d; --focus:#1d425c; --focus-border:#4ea8de;
+    --tile-bg:#142b26; --tile-border:#1f473e; --tile-lbl:#8ec9bc;
+    --tile-amber-bg:#2c2014; --tile-amber-border:#4d361f; --tile-amber-lbl:#d9a977;
+    --hi-bg:#142b26; --formula-bg:#12181f; --shadow:rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; padding:24px 16px 60px;
+    transition:background-color .2s ease, color .2s ease;
+  }
+  .wrap{max-width:800px;margin:0 auto}
+  .top-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
+  .brand-head{display:flex;align-items:center;gap:14px}
+  .brand-logo{
+    height:46px; width:auto; flex-shrink:0;
+    mix-blend-mode:multiply;
+  }
+  [data-theme="dark"] .brand-logo{
+    filter:invert(1);
+    mix-blend-mode:lighten;
+  }
+  h1{font-size:1.5rem;line-height:1.25;margin:0}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .theme-btn{
+    background:var(--card); color:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:7px 12px; font-size:.85rem; font-weight:500;
+    cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
+    box-shadow:0 1px 2px var(--shadow); transition:border-color .15s, background-color .15s;
+  }
+  .theme-btn:hover{border-color:var(--muted)}
+  .pdf-btn{
+    background:var(--acc); color:#ffffff; border:1px solid var(--acc);
+    border-radius:10px; padding:7px 13px; font-size:.85rem; font-weight:600;
+    cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:6px;
+    box-shadow:0 1px 2px var(--shadow); transition:opacity .15s;
+  }
+  .pdf-btn:hover{opacity:.9}
+  .sub{
+    color:var(--muted); font-size:.95rem; margin:0 0 14px;
+    padding-bottom:14px; border-bottom:1px solid var(--line);
+  }
+  .tag-bar{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:9px 14px; margin-bottom:18px; box-shadow:0 1px 2px var(--shadow);
+  }
+  .tag-lbl{
+    font-size:.82rem; font-weight:700; letter-spacing:.5px;
+    color:var(--muted); white-space:nowrap;
+  }
+  .tag-input{
+    width:100%; border:none; background:transparent; color:var(--ink);
+    font-size:.92rem; font-family:inherit; outline:none;
+  }
+  .tag-input::placeholder{color:var(--muted); opacity:.75}
+  .print-header{
+    display:none; justify-content:space-between; align-items:center; gap:12px;
+    border:1px solid #cfd8e2; background:#f8fafc; border-radius:8px;
+    padding:8px 12px; margin-bottom:14px; font-size:.85rem; color:#16212b;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px; margin-bottom:18px; box-shadow:0 1px 2px var(--shadow);
+  }
+  h2{font-size:1.05rem;margin:0 0 14px;letter-spacing:.2px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:640px){
+    .grid.two{grid-template-columns:1fr 1fr}
+    .grid.three{grid-template-columns:repeat(3,1fr)}
+  }
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px;font-weight:500}
+  input[type=number],select{
+    width:100%; padding:9px 10px; border:1px solid var(--input-border); border-radius:9px;
+    font-size:1rem; background:var(--input-bg); color:var(--ink);
+    font-variant-numeric:tabular-nums; text-align:center;
+  }
+  select{text-align:left;text-align-last:left}
+  input[type=number]:focus,select:focus{outline:2px solid var(--focus);border-color:var(--focus-border)}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  .slider-row input[type=range]{
+    flex:1; accent-color:var(--acc); cursor:pointer; height:6px;
+  }
+  .slider-row input[type=range].warn-slider{accent-color:var(--warn)}
+  .slider-row input[type=number]{width:96px;flex-shrink:0}
+  .delta{display:grid;gap:12px}
+  @media(min-width:640px){
+    .delta{grid-template-columns:repeat(3,1fr)}
+    .delta.two{grid-template-columns:repeat(2,1fr)}
+    .delta.one{grid-template-columns:1fr}
+  }
+  .tile{
+    background:var(--tile-bg); border:1px solid var(--tile-border);
+    border-radius:12px; padding:16px 14px; text-align:center;
+  }
+  .tile .lbl{font-size:.78rem;color:var(--tile-lbl);letter-spacing:.3px;font-weight:600;text-transform:uppercase}
+  .tile .val{font-size:1.55rem;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;margin-top:4px}
+  .tile.amber{background:var(--tile-amber-bg);border-color:var(--tile-amber-border)}
+  .tile.amber .lbl{color:var(--tile-amber-lbl)}
+  .tile.amber .val{color:var(--warn)}
+  .note{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+  .formula{
+    background:var(--formula-bg); border:1px solid var(--line); border-radius:10px;
+    padding:10px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.85rem; margin:14px 0 0; text-align:center;
+  }
+  .foot{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
+
+  @media print{
+    @page{size:A4 portrait;margin:10mm}
+    body{background:#ffffff !important;color:#16212b !important;padding:0 !important;font-size:12px}
+    .wrap{max-width:100% !important}
+    .top-actions,.tag-bar,input[type=range]{display:none !important}
+    .print-header{display:flex !important}
+    .brand-logo{filter:none !important;mix-blend-mode:multiply !important;height:38px !important}
+    .sub{border-bottom:1px solid #cfd8e2 !important;color:#475569 !important;margin-bottom:10px !important;padding-bottom:8px !important}
+    .card{
+      background:#ffffff !important; border:1px solid #cfd8e2 !important;
+      box-shadow:none !important; padding:12px 14px !important; margin-bottom:10px !important;
+      break-inside:avoid; page-break-inside:avoid;
+    }
+    input[type=number],select{
+      background:#ffffff !important; color:#16212b !important;
+      border:1px solid #cbd5e1 !important; padding:5px 8px !important; font-size:.9rem !important;
+    }
+    .tile{background:#f0fdf4 !important;border-color:#bbf7d0 !important;padding:10px !important}
+    .tile .lbl{color:#166534 !important}
+    .tile .val{color:#0f6f5c !important;font-size:1.3rem !important}
+    .tile.amber{background:#fffbeb !important;border-color:#fde68a !important}
+    .tile.amber .lbl{color:#92400e !important}
+    .tile.amber .val{color:#b45309 !important}
+    .formula{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#16212b !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <div class="brand-head">
+      <img src="https://github.com/woodstock4/kalkulator-sprawnosci-pellet/blob/main/MSDesign-LOGO-LowRes.png?raw=true" alt="MSDESIGN" class="brand-logo">
+      <div>
+        <h1>Kalkulator podgrzewania wody</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pdf-btn" id="printBtn">📄 Wydrukuj raport</button>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="Przełącz motyw">🌙 Tryb ciemny</button>
+    </div>
+  </div>
+  <p class="sub">Oblicz energię potrzebną do podgrzania zbiornika wody oraz moc wymaganą do podgrzewania przepływowego dla zadanych temperatur.</p>
+
+  <div class="tag-bar">
+    <span class="tag-lbl">TAG:</span>
+    <input type="text" id="tagInput" class="tag-input" placeholder="Notatki (np. nazwa obiektu, pojemność zasobnika, uwagi do raportu)">
+  </div>
+
+  <div class="print-header" id="printHeader">
+    <div><strong>TAG:</strong> <span id="printTagText">–</span></div>
+    <div><strong>Data raportu:</strong> <span id="printDateText">–</span></div>
+  </div>
+
+  <section class="card">
+    <h2>1. Temperatury wody</h2>
+    <div class="grid two">
+      <div class="field">
+        <label for="tempStart">Temperatura początkowa wody [°C]</label>
+        <div class="slider-row">
+          <input type="range" id="tempStartRange" min="1" max="99" step="0.1" value="7">
+          <input type="number" id="tempStart" value="7" min="1" max="99" step="0.1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tempEnd">Temperatura docelowa wody [°C]</label>
+        <div class="slider-row">
+          <input type="range" id="tempEndRange" class="warn-slider" min="1" max="99.9" step="0.1" value="55">
+          <input type="number" id="tempEnd" value="55" min="1" max="99.9" step="0.1">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Podgrzanie pojemnościowe (zasobnik / bufor)</h2>
+    <div class="field">
+      <label for="volume">Ilość wody [litry]</label>
+      <div class="slider-row">
+        <input type="range" id="volumeRange" min="1" max="1000" step="1" value="500">
+        <input type="number" id="volume" value="500" min="1" max="1000" step="1">
+      </div>
+    </div>
+
+    <div class="delta" style="margin-top:14px">
+      <div class="tile amber">
+        <div class="lbl">Energia [kWh]</div>
+        <div class="val" id="energyKwh">27,91 kWh</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Energia [MJ]</div>
+        <div class="val" id="energyMj">100,5 MJ</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Przyrost temperatury ΔT</div>
+        <div class="val" id="deltaTVal">48,0 K</div>
+      </div>
+    </div>
+
+    <div class="formula">Q = m · c<sub>w</sub> · (T<sub>końcowa</sub> − T<sub>początkowa</sub>) &nbsp;(c<sub>w</sub> = 4,186 kJ/(kg·K))</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Podgrzanie przepływowe (wymagana moc cieplna)</h2>
+    <div class="field">
+      <label for="flowLpm">Strumień przepływającej wody [l/min]</label>
+      <div class="slider-row">
+        <input type="range" id="flowLpmRange" min="0.1" max="50" step="0.1" value="5">
+        <input type="number" id="flowLpm" value="5" min="0.1" max="50" step="0.1">
+      </div>
+    </div>
+
+    <div class="delta two" style="margin-top:14px">
+      <div class="tile amber">
+        <div class="lbl">Wymagana moc [kW]</div>
+        <div class="val" id="flowPowerKw">16,74 kW</div>
+      </div>
+      <div class="tile">
+        <div class="lbl">Przepływ godzinowy [l/h]</div>
+        <div class="val" id="flowLph">300 l/h</div>
+      </div>
+    </div>
+
+    <div class="formula">P = (V̇ / 60) · c<sub>w</sub> · ΔT &nbsp;[kW] &nbsp;</div>
+  </section>
+
+  <section class="card">
+    <h2>4. Czas podgrzania zasobnika</h2>
+    <div class="field">
+      <label for="heaterPower">Moc źródła ciepła [kW]</label>
+      <div class="slider-row">
+        <input type="range" id="heaterPowerRange" min="1" max="50" step="0.1" value="8">
+        <input type="number" id="heaterPower" value="8" min="0.1" max="50" step="0.1">
+      </div>
+    </div>
+
+    <div class="delta one" style="margin-top:16px">
+      <div class="tile">
+        <div class="lbl">Szacowany czas grzania</div>
+        <div class="val" id="heatTimeVal">3 h 29 min 18 sek</div>
+      </div>
+    </div>
+    <p class="note">Dotyczy podgrzania objętości wody dla energii netto (t = Q / P).</p>
+  </section>
+
+  <p class="foot">Kalkulator szacunkowy — obliczenia dla czystej wody o gęstości ~1 kg/l i cieple właściwym 4,186 kJ/(kg·K).</p>
+</div>
+
+<script>
+(function(){
+  var getEl = function(id){ return document.getElementById(id); };
+
+  var btn = getEl('themeToggle');
+  function applyTheme(dark){
+    if(dark){
+      document.documentElement.setAttribute('data-theme', 'dark');
+      btn.textContent = '☀️ Tryb jasny';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      btn.textContent = '🌙 Tryb ciemny';
+    }
+  }
+  var savedTheme = localStorage.getItem('pellet-calc-theme');
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+  btn.addEventListener('click', function(){
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(!isDark);
+    localStorage.setItem('pellet-calc-theme', !isDark ? 'dark' : 'light');
+  });
+
+  function num(id){
+    var v = parseFloat((getEl(id).value || '').replace(',', '.'));
+    return isNaN(v) ? 0 : v;
+  }
+  function f1(v){ return v.toFixed(1).replace('.', ','); }
+  function f2(v){ return v.toFixed(2).replace('.', ','); }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+  function slugifyTag(str){
+    var map = {
+      'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z',
+      'Ą':'a','Ć':'c','Ę':'e','Ł':'l','Ń':'n','Ó':'o','Ś':'s','Ź':'z','Ż':'z'
+    };
+    return (str || '')
+      .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, function(c){ return map[c] || c; })
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+  }
+
+  getEl('printBtn').addEventListener('click', function(){
+    var now = new Date();
+    var yyyy = now.getFullYear();
+    var mm = pad2(now.getMonth() + 1);
+    var dd = pad2(now.getDate());
+    var hh = pad2(now.getHours());
+    var mi = pad2(now.getMinutes());
+    var ss = pad2(now.getSeconds());
+
+    var dateStamp = yyyy + '-' + mm + '-' + dd + '_' + hh + '-' + mi + '-' + ss;
+    var dateDisplay = yyyy + '-' + mm + '-' + dd + ' ' + hh + ':' + mi + ':' + ss;
+
+    var rawTag = (getEl('tagInput').value || '').trim();
+    var slug = slugifyTag(rawTag);
+
+    getEl('printTagText').textContent = rawTag ? rawTag : 'Brak';
+    getEl('printDateText').textContent = dateDisplay;
+
+    var origTitle = document.title;
+    document.title = slug
+      ? 'raport-kalkulator-podgrzewania-wody-' + slug + '-' + dateStamp
+      : 'raport-kalkulator-podgrzewania-wody-' + dateStamp;
+
+    window.print();
+
+    setTimeout(function(){
+      document.title = origTitle;
+    }, 500);
+  });
+
+  function bindPair(numId, rangeId){
+    var nEl = getEl(numId), rEl = getEl(rangeId);
+    rEl.addEventListener('input', function(){
+      nEl.value = rEl.value;
+      calc();
+    });
+    nEl.addEventListener('input', function(){
+      var v = parseFloat(nEl.value);
+      if(!isNaN(v)){
+        var min = parseFloat(rEl.min), max = parseFloat(rEl.max);
+        rEl.value = Math.min(max, Math.max(min, v));
+      }
+      calc();
+    });
+  }
+
+  bindPair('tempStart', 'tempStartRange');
+  bindPair('tempEnd', 'tempEndRange');
+  bindPair('volume', 'volumeRange');
+  bindPair('flowLpm', 'flowLpmRange');
+  bindPair('heaterPower', 'heaterPowerRange');
+
+  function formatDuration(hours){
+    if (!isFinite(hours) || hours <= 0) return '0 min 00 sek';
+    var totalSecs = Math.round(hours * 3600);
+    var h = Math.floor(totalSecs / 3600);
+    var rem = totalSecs % 3600;
+    var m = Math.floor(rem / 60);
+    var s = rem % 60;
+    if (h === 0) return m + ' min ' + pad2(s) + ' sek';
+    return h + ' h ' + pad2(m) + ' min ' + pad2(s) + ' sek';
+  }
+
+  function calc(){
+    var t1 = num('tempStart');
+    var t2 = num('tempEnd');
+    var vol = num('volume');
+    var flowLpm = num('flowLpm');
+
+    var deltaT = t2 - t1;
+    var effectiveDelta = deltaT > 0 ? deltaT : 0;
+
+    var energyKj = vol * 4.186 * effectiveDelta;
+    var energyMj = energyKj / 1000;
+    var energyKwh = energyKj / 3600;
+
+    getEl('energyKwh').textContent = f2(energyKwh) + ' kWh';
+    getEl('energyMj').textContent = f1(energyMj) + ' MJ';
+    getEl('deltaTVal').textContent = f1(deltaT) + ' K';
+
+    var flowKw = (flowLpm / 60) * 4.186 * effectiveDelta;
+    var flowLph = flowLpm * 60;
+
+    getEl('flowPowerKw').textContent = f2(flowKw) + ' kW';
+    getEl('flowLph').textContent = Math.round(flowLph) + ' l/h';
+
+    var power = num('heaterPower');
+    var hours = power > 0 ? energyKwh / power : 0;
+
+    getEl('heatTimeVal').textContent = formatDuration(hours);
+  }
+
+  Array.of('tempStart', 'tempEnd', 'volume', 'flowLpm', 'heaterPower').forEach(function(id){
+    getEl(id).addEventListener('input', calc);
+    getEl(id).addEventListener('change', calc);
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
