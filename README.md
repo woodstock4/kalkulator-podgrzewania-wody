@@ -1,16 +1,16 @@
 ## 🔥 Kalkulator podgrzewania wody
 
-Proste, responsywne narzędzie przeglądarkowe (single-file HTML/CSS/JS) do obliczania energii cieplnej potrzebnej do podgrzania zbiornika wody (zasobnika CWU / bufora), mocy wymaganej do podgrzewania przepływowego oraz szacowanego czasu nagrzewania.
+Proste, responsywne narzędzie przeglądarkowe (single-file HTML/CSS/JS) do obliczania energii cieplnej potrzebnej do podgrzania zbiornika wody (zasobnika CWU / bufora, itp.), mocy wymaganej do podgrzewania przepływowego oraz szacowanego czasu nagrzewania.
 
 ---
 
 ## ✨ Główne funkcje
 
-- **Zakres temperatur:** ustawianie temperatury początkowej oraz docelowej wody (`1–99,9 °C`) z automatycznym wyliczeniem przyrostu `ΔT`.
+- **Zakres temperatur:** ustawianie temperatury początkowej oraz docelowej wody (`1–99,9 °C`)
 - **Podgrzanie pojemnościowe (zasobnik / bufor):** obliczenie energii netto w **kWh** oraz **MJ** dla zadanej objętości wody (`1–1000 l`).
 - **Podgrzanie przepływowe:** wyliczenie wymaganej ciągłej mocy cieplnej w **kW** oraz przepływu godzinowego w **l/h** dla strumienia w **l/min** (`0,1–50 l/min`).
 - **Czas podgrzania zasobnika:** oszacowanie czasu grzania (godziny, minuty, sekundy) dla zadanej mocy źródła ciepła (`0,1–50 kW`).
-- **Raportowanie do druku / PDF:** pole `TAG:` na notatki obiektowe oraz przycisk **Wydrukuj raport** generujący wydruk A4 z datą i godziną w formacie `RRRR-MM-DD_hh-mm-ss`.
+- **Raportowanie do druku / PDF:** pole `TAG:` na notatki obiektowe oraz przycisk **Wydrukuj raport** generujący wydruk A4, nazwa pliku z datą i godziną w formacie `RRRR-MM-DD_hh-mm-ss`.
 - **Tryb jasny i ciemny:** przełącznik motywu z zapamiętywaniem wyboru w `localStorage`.
 
 ---
